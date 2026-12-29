@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>플래너 위젯</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--card:#f9f8f7;--line:#e6e4e0;--text:#37352f;--sub:#787774;--track:#e9e7e4;--fill:#7d7a75}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--card:#202020;--line:#373737;--text:#e1e1e0;--sub:#9b9b9b;--track:#333;--fill:#a8a6a2}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);padding:2px;font:14px/1.4 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}
+main{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#date{padding:12px 14px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600}
+#bars{display:grid;gap:12px;padding:14px}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sub{color:var(--sub);font-size:12px;white-space:nowrap}
+b{font-weight:600}
+.track{height:6px;margin-top:5px;border-radius:3px;background:var(--track);overflow:hidden}
+.track i{display:block;height:100%;border-radius:3px;background:var(--fill)}
+</style></head><body><main>
+<div id="date">불러오지 못했어요</div>
+<div id="bars"></div>
+</main><script>
+(function(){
+function $(s){return document.querySelector(s)}
+function z(n){return (n<10?"0":"")+n}
+function draw(){
+var n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),w=n.getDay(),t=new Date(y,m,d),k=d-(w+6)%7;
+$("#date").textContent=y+"."+z(m+1)+"."+z(d)+" ("+"일월화수목금토"[w]+")";
+$("#bars").innerHTML=[[y+"년",new Date(y,0,1),new Date(y+1,0,1)],[(m+1)+"월",new Date(y,m,1),new Date(y,m+1,1)],["이번 주",new Date(y,m,k),new Date(y,m,k+7)],["오늘",t,new Date(y,m,d+1)]].map(function(r,i){
+var p=Math.floor((n-r[1])/(r[2]-r[1])*100),min=Math.ceil((r[2]-n)/6e4),left=i<3?Math.round((r[2]-t)/864e5)+"일":min>=60?Math.floor(min/60)+"시간":min+"분";
+return '<div role="progressbar" aria-label="'+r[0]+'" aria-valuenow="'+p+'" aria-valuemin="0" aria-valuemax="100"><div class="row"><span>'+r[0]+' <span class="sub">'+left+' 남음</span></span><b>'+p+'%</b></div><div class="track"><i style="width:'+p+'%"></i></div></div>'}).join("");
+}
+draw();setInterval(draw,3e4);
+})();
+</script></body></html>
